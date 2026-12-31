@@ -464,12 +464,13 @@ tr.under-min td{opacity:.5}
   <button data-page="pembelian"><i data-ic="cart"></i><span>Belanja</span><span class="count hidden" id="navUtang"></span></button>
   <button data-page="harga"><i data-ic="calc"></i><span>Harga Jual</span></button>
   <button data-page="roas"><i data-ic="trend"></i><span>ROAS</span></button>
+  <button data-page="produk"><i data-ic="box"></i><span>Produk</span></button>
   <button data-page="modal"><i data-ic="cash"></i><span>Modal Utang</span></button>
   <button data-page="gaji"><i data-ic="users"></i><span>Gaji</span></button>
   <button data-page="laporan"><i data-ic="chart"></i><span>Laporan</span></button>
  </nav>
  <div class="side-foot">
-  <b>Keuangan Toko v7.0</b><br>
+  <b>Keuangan Toko v7.1</b><br>
   Data tersimpan di Google Sheets.<br>
   Tekan <b>Sinkronkan</b> untuk memuat data terbaru.
  </div>
@@ -673,6 +674,7 @@ tr.under-min td{opacity:.5}
   <div class="page-head">
    <div><h2>Kalkulator Harga Jual</h2><p id="hMode">Hitung harga jual, potongan Shopee, dan laba bersih.</p></div>
    <div class="head-actions">
+    <button type="button" class="btn btn-ghost" data-saved="harga"><i data-ic="box"></i>Produk Tersimpan</button>
     <button class="btn btn-ghost" id="hNew"><i data-ic="plus"></i>Hitung Baru</button>
     <button class="btn" id="hSave"><i data-ic="check"></i>Simpan</button>
    </div>
@@ -755,17 +757,6 @@ tr.under-min td{opacity:.5}
     <tbody id="hVarBody"></tbody>
    </table></div>
   </div>
-
-  <div class="card tcard">
-   <div class="toolbar">
-    <div style="flex:1 1 200px"><div class="panel-title">Produk Tersimpan</div><div class="panel-desc" id="hSavedCount"></div></div>
-    <div class="search"><i data-ic="search"></i><input class="input" id="hSearch" placeholder="Cari produk…" autocomplete="off"></div>
-   </div>
-   <div class="tscroll"><table class="resp">
-    <thead><tr><th>Produk</th><th class="num">Modal / pcs</th><th class="num">Harga / pcs</th><th class="num">Laba / pcs</th><th class="num">Margin</th><th></th></tr></thead>
-    <tbody id="hSavedBody"></tbody>
-   </table></div>
-  </div>
  </section>
 
  <!-- ============ KALKULATOR ROAS ============ -->
@@ -773,6 +764,7 @@ tr.under-min td{opacity:.5}
   <div class="page-head">
    <div><h2>Kalkulator ROAS Shopee</h2><p>Cari tahu target ROAS yang aman, supaya iklan Shopee tetap untung.</p></div>
    <div class="head-actions">
+    <button type="button" class="btn btn-ghost" data-saved="roas"><i data-ic="box"></i>Produk Tersimpan</button>
     <button type="button" class="btn btn-ghost" id="rContoh">Coba pakai contoh</button>
     <button type="button" class="btn btn-ghost" id="rReset">Hitung produk baru</button>
    </div>
@@ -869,12 +861,25 @@ tr.under-min td{opacity:.5}
    <div class="panel-head"><div><div class="panel-title">Iklan Berjalan</div><div class="panel-desc">Settingan dan tanggal mulai iklan yang Anda tandai</div></div></div>
    <div class="roas-ads" id="rAds"></div>
   </div>
+ </section>
+
+ <!-- ============ PRODUK TERSIMPAN ============ -->
+ <section class="page hidden" id="page-produk">
+  <div class="page-head">
+   <div><h2>Produk Tersimpan</h2><p>Semua produk yang sudah dihitung. Buka untuk melihat atau mengubahnya.</p></div>
+   <div class="head-actions"><button type="button" class="btn" id="pNew"><i data-ic="plus"></i>Hitung Produk Baru</button></div>
+  </div>
   <div class="card tcard">
    <div class="toolbar">
-    <div style="flex:1 1 200px"><div class="panel-title">Produk Tersimpan</div><div class="panel-desc" id="rSavedCount"></div></div>
-    <div class="search"><i data-ic="search"></i><input class="input" id="rSearch" placeholder="Cari produk…" autocomplete="off"></div>
+    <div class="seg" id="pSeg"><button type="button" class="on" data-v="harga">Harga Jual<span class="n" id="hSavedCount"></span></button><button type="button" data-v="roas">ROAS<span class="n" id="rSavedCount"></span></button></div>
+    <div class="search"><i data-ic="search"></i><input class="input" id="pSearch" placeholder="Cari produk…" aria-label="Cari produk" autocomplete="off"></div>
+    <select class="select" id="pSort" aria-label="Urutkan produk" style="width:auto"><option value="">Urutan asli</option><option value="nama">Nama A–Z</option><option value="tinggi">Laba terbesar</option><option value="rendah">Laba terkecil</option></select>
    </div>
-   <div class="tscroll"><table class="resp">
+   <div class="tscroll" id="pHarga"><table class="resp">
+    <thead><tr><th>Produk</th><th class="num">Modal</th><th class="num">Harga Jual</th><th class="num">Laba Bersih</th><th class="num">Margin</th><th></th></tr></thead>
+    <tbody id="hSavedBody"></tbody>
+   </table></div>
+   <div class="tscroll hidden" id="pRoas"><table class="resp">
     <thead><tr><th>Produk</th><th class="num">Harga Jual</th><th class="num">Modal</th><th class="num">Target ROAS</th><th class="num">ROAS Aman</th><th class="num">Untung Bersih</th><th>Iklan</th><th></th></tr></thead>
     <tbody id="rSavedBody"></tbody>
    </table></div>
@@ -1217,6 +1222,7 @@ const PAGE_INFO={
  pembelian:["Belanja & Utang","Pembelian stok dan utang pemasok"],
  harga:["Harga Jual","Kalkulator harga dan laba produk"],
  roas:["Kalkulator ROAS","Target ROAS iklan Shopee"],
+ produk:["Produk Tersimpan","Hasil hitungan harga jual dan ROAS"],
  modal:["Modal Utang","Pinjaman untuk modal usaha"],
  gaji:["Gaji Karyawan","Gaji dan utang karyawan"],
  laporan:["Laporan","Rekap bulanan dan tahunan"]
@@ -1249,6 +1255,7 @@ const ICONS={
  chevL:'<path d="m15 18-6-6 6-6"/>',
  chevR:'<path d="m9 18 6-6-6-6"/>',
  file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+ box:'<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
  trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
  store:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>'
@@ -1474,7 +1481,8 @@ async function loadBeli(){
  }catch(e){toast(e.message,"err");return false}
 }
 async function refreshAll(notify){
- if(notify&&(H.loaded||S.page==="harga"))loadHarga();
+ if(notify&&(H.loaded||S.page==="harga"||S.page==="produk"))loadHarga();
+ if(notify&&(R.loaded||S.page==="roas"||S.page==="produk"))loadRoas();
  const res=await Promise.all([loadTx(),loadBeli()]);
  const t=new Date();
  $("syncInfo").textContent=res[0]&&res[1]?"Sinkron "+pad(t.getHours())+":"+pad(t.getMinutes()):"Gagal memuat sebagian data";
@@ -2241,17 +2249,43 @@ async function loadHarga(){
  finally{H.loading=false}
  renderSaved();
 }
+/* halaman Produk Tersimpan: tab, cari, dan urutan dipakai bersama */
+function pRows(rows,laba){
+ const q=$("pSearch").value.trim().toLowerCase(),u=$("pSort").value,l=rows.filter(r=>!q||String(r.nama).toLowerCase().includes(q));
+ if(u==="nama")l.sort((a,b)=>String(a.nama).localeCompare(String(b.nama),"id",{numeric:true}));
+ else if(u)l.sort((a,b)=>(num(a[laba])-num(b[laba]))*(u==="tinggi"?-1:1));
+ return l;
+}
+function setProdTab(v){
+ v=v==="roas"?"roas":"harga";S.prodTab=v;setSeg("pSeg",v);store.set("prodTab",v);
+ $("pHarga").classList.toggle("hidden",v!=="harga");$("pRoas").classList.toggle("hidden",v!=="roas");
+}
+function initProduk(){
+ setProdTab(store.get("prodTab","harga"));
+ const ulang=()=>{renderSaved();renderRoasSaved()};
+ $("pSearch").addEventListener("input",ulang);$("pSort").addEventListener("change",ulang);
+ $("pNew").onclick=async()=>{
+  if(S.prodTab==="roas")await roasBaru();
+  else if(await hLeaveOk())hSet();else return;
+  showPage(S.prodTab);
+ };
+ $("page-produk").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.hopen)openHarga(d.hopen);else if(d.hdel)delHarga(d.hdel);
+  else if(d.ropen)openRoas(d.ropen);else if(d.rad)openAd(d.rad);else if(d.rdel)delRoas(d.rdel);
+ });
+}
 function renderSaved(){
- const q=$("hSearch").value.trim().toLowerCase(),rows=H.rows.filter(r=>!q||r.nama.toLowerCase().includes(q));
- $("hSavedCount").textContent=H.loaded?H.rows.length+" produk":"";
+ const rows=pRows(H.rows,"laba");
+ $("hSavedCount").textContent=H.loaded?H.rows.length:"";
  $("hSavedBody").innerHTML=!H.loaded?emptyRow(6,H.error||"Memuat data…",H.error?"alert":"refresh"):
   rows.length?rows.map(r=>`<tr><td class="td-head"><div class="cell-main">${esc(r.nama)}</div>${hMinOf(r)}</td>
-  <td data-label="Modal / pcs" class="num amt">${rupiah(Math.round(r.modal))}</td>
-  <td data-label="Harga / pcs" class="num amt">${rupiah(Math.round(r.harga))}</td>
-  <td data-label="Laba / pcs" class="num"><b class="amt ${r.laba>=0?"t-in":"t-out"}">${rupiah(Math.round(r.laba))}</b></td>
+  <td data-label="Modal" class="num amt">${rupiah(Math.round(r.modal))}</td>
+  <td data-label="Harga jual" class="num amt">${rupiah(Math.round(r.harga))}</td>
+  <td data-label="Laba bersih" class="num"><b class="amt ${r.laba>=0?"t-in":"t-out"}">${rupiah(Math.round(r.laba))}</b></td>
   <td data-label="Margin" class="num">${decText(r.margin)}%</td>
   <td class="td-actions"><div class="row-actions"><button class="btn btn-sm btn-ghost" data-hopen="${esc(r.id)}">${ic("edit")}Buka</button><button class="btn btn-sm btn-ghost t-out" data-hdel="${esc(r.id)}">Hapus</button></div></td></tr>`).join("")
-  :emptyRow(6,H.rows.length?"Produk tidak ditemukan":"Belum ada produk tersimpan");
+  :emptyRow(6,H.rows.length?"Produk tidak ditemukan":"Belum ada produk tersimpan. Hitung dulu di halaman Harga Jual, lalu tekan Simpan.");
 }
 async function saveHarga(){
  const nama=$("hNama").value.trim(),v=hIn();
@@ -2278,7 +2312,7 @@ async function openHarga(id){
  let d={};
  try{d=JSON.parse(r.detail)||{}}catch(e){d={modalInput:Math.round(r.modal),hargaInput:Math.round(r.harga),berat:r.berat,fixed:r.biayaTetap}}
  hSet(Object.assign({},d,{id:r.id,nama:r.nama}));
- window.scrollTo(0,0);
+ showPage("harga");
 }
 async function delHarga(id){
  const r=H.rows.find(x=>x.id===id);if(!r)return;
@@ -2299,7 +2333,6 @@ function initHarga(){
  const page=$("page-harga");
  page.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="hSearch"){renderSaved();return}
   H.dirty=true;
   if(t.dataset.q){
    const n=Number(digits(t.value))||0;
@@ -2316,8 +2349,6 @@ function initHarga(){
  page.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   const d=b.dataset;
-  if(d.hopen){openHarga(d.hopen);return}
-  if(d.hdel){delHarga(d.hdel);return}
   if(b.id==="hSave"){saveHarga();return}
   if(b.id==="hNew"){if(await hLeaveOk())hSet();return}
   const v=hIn();
@@ -2472,8 +2503,8 @@ async function loadRoas(){
  renderRoasSaved();
 }
 function renderRoasSaved(){
- const q=$("rSearch").value.trim().toLowerCase(),rows=R.rows.filter(r=>!q||r.nama.toLowerCase().includes(q));
- $("rSavedCount").textContent=R.loaded?R.rows.length+" produk":"";
+ const rows=pRows(R.rows,"untung");
+ $("rSavedCount").textContent=R.loaded?R.rows.length:"";
  renderAds();
  $("rSavedBody").innerHTML=!R.loaded?emptyRow(8,R.error||"Memuat data…",R.error?"alert":"refresh"):
   rows.length?rows.map(r=>'<tr><td class="td-head"><div class="cell-main">'+esc(r.nama)+'</div></td>'+
@@ -2483,7 +2514,7 @@ function renderRoasSaved(){
    '<td data-label="ROAS aman" class="num">'+roasText(r.aman)+' ke atas</td>'+
    '<td data-label="Untung bersih" class="num"><b class="amt t-in">'+rupiah(Math.round(r.untung))+'</b></td>'+
    '<td data-label="Iklan">'+adBadge(r)+'</td><td class="td-actions"><div class="row-actions">'+(adAktif(r)?'':'<button type="button" class="btn btn-sm" data-rad="'+esc(r.id)+'">Mulai iklan</button>')+'<button type="button" class="btn btn-sm btn-ghost" data-ropen="'+esc(r.id)+'">'+ic("edit")+'Edit</button><button type="button" class="btn btn-sm btn-ghost t-out" data-rdel="'+esc(r.id)+'">Hapus</button></div></td></tr>').join("")
-  :emptyRow(8,R.rows.length?"Produk tidak ditemukan":"Belum ada produk tersimpan. Hitung dulu, lalu tekan Simpan produk.");
+  :emptyRow(8,R.rows.length?"Produk tidak ditemukan":"Belum ada produk tersimpan. Hitung dulu di halaman ROAS, lalu tekan Simpan produk.");
 }
 function roasLabel(){
  $("rSave").textContent=R.id?"Simpan perubahan":"Simpan produk";
@@ -2544,6 +2575,7 @@ async function openRoas(id){
  R.mode=d.mode==="harga"?"harga":"roas";R.vtype=d.vtype==="pct"?"pct":"rp";$("rAksel").checked=!!d.aksel;
  R.id=r.id;R.nama=r.nama;R.dirty=false;
  roasSimpanDraft();
+ showPage("roas");
  $("rEdit").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function delRoas(id){
@@ -2649,6 +2681,7 @@ async function saveAd(){
   await simpanAd(r,Object.assign({},dasar,{mulai,target,harian:getMoney("aHarian"),catatan:$("aCatatan").value.trim()}));
   closeModal("adOverlay");
   toast("Tanda iklan "+r.nama+" tersimpan");
+  if(S.page!=="roas")showPage("roas");
   $("rAdsBox").scrollIntoView({behavior:"smooth",block:"center"});
  }catch(e){toast(e.message,"err")}
  finally{setBusyBtn("aSave",false)}
@@ -2672,7 +2705,6 @@ function initRoas(){
  roasIsi(s);
  const ubah=()=>{R.dirty=true;roasSimpanDraft()};
  $("page-roas").addEventListener("input",e=>{
-  if(e.target.id==="rSearch"){renderRoasSaved();return}
   if(e.target.classList.contains("dec"))e.target.value=e.target.value.replace(/[^\d.,]/g,"");
   ubah();
  });
@@ -2680,10 +2712,8 @@ function initRoas(){
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.iklan){$("rIklan").value=b.dataset.iklan;ubah()}
   else if(b.dataset.vt){R.vtype=b.dataset.vt;ubah();$(R.vtype==="pct"?"rVoucherPct":"rVoucher").focus()}
-  else if(b.dataset.ropen)openRoas(b.dataset.ropen);
   else if(b.dataset.rad)openAd(b.dataset.rad);
   else if(b.dataset.rend)endAd(b.dataset.rend);
-  else if(b.dataset.rdel)delRoas(b.dataset.rdel);
  });
  $("rModeRoas").onclick=()=>{R.mode="roas";ubah()};
  $("rModeHarga").onclick=()=>{R.mode="harga";ubah()};
@@ -3044,9 +3074,9 @@ function showPage(p){
  $("pageSub").textContent=PAGE_INFO[p][1]||new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  window.scrollTo(0,0);
  if(p==="dashboard")requestAnimationFrame(drawChart);
- document.body.classList.toggle("on-harga",["harga","roas","modal","gaji"].includes(p));
- if(p==="harga"&&!H.loaded)loadHarga();
- if(p==="roas"&&!R.loaded)loadRoas();
+ document.body.classList.toggle("on-harga",["harga","roas","produk","modal","gaji"].includes(p));
+ if((p==="harga"||p==="produk")&&!H.loaded)loadHarga();
+ if((p==="roas"||p==="produk")&&!R.loaded)loadRoas();
  if(p==="pembelian"&&!BX.loaded)loadExtra();
  if((p==="modal"||p==="gaji")&&!MG.loaded)loadMG();
  const nb=document.querySelector(".nav button.active");if(nb&&!isDesktop())nb.scrollIntoView({block:"nearest",inline:"center"});
@@ -3096,6 +3126,8 @@ function bindEvents(){
    else if(act.dataset.act==="upload"){S.uploadId=id;$("upBukti").click()}
    return;
   }
+  const sv=t.closest("[data-saved]");
+  if(sv){setProdTab(sv.dataset.saved);showPage("produk");return}
   const cl=t.closest("[data-close]");
   if(cl){dismiss(cl.closest(".overlay").id);return}
   const kat=t.closest("[data-kat]");
@@ -3111,6 +3143,7 @@ function bindEvents(){
    if(id==="tJenisSeg"){S.tJenis=v;applyTxFilter()}
    else if(id==="bStatusSeg"){S.bStatus=v;applyBeliFilter()}
    else if(id==="bModeSeg")setBeliMode(v);
+   else if(id==="pSeg")setProdTab(v);
    return;
   }
   const row=t.closest("tr[data-month]");
@@ -3196,6 +3229,7 @@ function init(){
  bindEvents();
  initHarga();
  initRoas();
+ initProduk();
  initExtra();
  initMG();
  setPrivacy(!!store.get("privacy",false));
