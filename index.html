@@ -407,6 +407,8 @@ tr.under-min td{opacity:.5}
  .fab{display:grid;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:0;background:var(--p);color:#fff;place-items:center;box-shadow:0 8px 24px rgba(15,118,110,.45);z-index:25}
  .fab svg.i{width:26px;height:26px}
  .on-harga .fab{display:none}
+ .mv-tools .money-wrap,.mv-tools .btn,#hMvReset{flex:1 1 100%!important}
+ .mv-group{background:var(--surface2)}
  .toast-wrap{left:14px;right:14px;bottom:calc(146px + env(safe-area-inset-bottom));align-items:stretch}
  .toolbar .select{flex:1 1 40%}
  .seg{width:100%;overflow-x:auto}
@@ -433,6 +435,17 @@ tr.under-min td{opacity:.5}
  .card{box-shadow:none;break-inside:avoid}
  .privacy .amt{filter:none}
 }
+/* harga: produk dengan variasi ukuran / tipe */
+.many{display:none}
+.multi .many{display:block}
+.multi .one{display:none!important}
+.multi .many.toolbar{display:flex}
+#hJenisSeg{display:flex;width:100%;margin-bottom:14px}
+#hJenisSeg button{flex:1}
+#hMvFilter:empty{display:none}
+.many>.hint{margin:0 0 14px;line-height:2}
+tr.mv-on td{background:var(--p-soft)}
+.mv-group td{background:var(--surface2);font-weight:700}
 </style>
 </head>
 <body>
@@ -470,7 +483,7 @@ tr.under-min td{opacity:.5}
   <button data-page="laporan"><i data-ic="chart"></i><span>Laporan</span></button>
  </nav>
  <div class="side-foot">
-  <b>Keuangan Toko v7.1</b><br>
+  <b>Keuangan Toko v7.2</b><br>
   Data tersimpan di Google Sheets.<br>
   Tekan <b>Sinkronkan</b> untuk memuat data terbaru.
  </div>
@@ -683,33 +696,43 @@ tr.under-min td{opacity:.5}
    <div>
     <div class="card mb">
      <div class="panel-head"><div><div class="panel-title">Data Produk</div><div class="panel-desc">Modal, harga jual, dan jumlah</div></div></div>
+     <div class="seg" id="hJenisSeg"><button type="button" class="on" data-v="satu">Satu harga</button><button type="button" data-v="multi">Banyak ukuran / tipe</button></div>
      <div class="field"><label for="hNama">Nama produk</label><input class="input" id="hNama" list="dlProduk" placeholder="Contoh: Kerupuk Puli" autocomplete="off"><div class="hint" id="hHint"></div></div>
-     <div class="field" id="hSatWrap"><label for="hSat">Satuan produk</label><select class="select" id="hSat" style="width:100%"><option value="pcs">Pcs</option><option value="renceng">Renceng</option></select><div class="hint">Pilih Renceng kalau produk dibeli dan dijual per renceng, misalnya 1 dus isi 21 renceng.</div></div>
-     <label class="check"><input type="checkbox" id="hDus"> Beli per dus / grosir</label>
-     <div class="fgrid hidden" id="hDusWrap">
+     <div class="field one" id="hSatWrap"><label for="hSat">Satuan produk</label><select class="select" id="hSat" style="width:100%"><option value="pcs">Pcs</option><option value="renceng">Renceng</option></select><div class="hint">Pilih Renceng kalau produk dibeli dan dijual per renceng, misalnya 1 dus isi 21 renceng.</div></div>
+     <label class="check one"><input type="checkbox" id="hDus"> Beli per dus / grosir</label>
+     <div class="fgrid hidden one" id="hDusWrap">
       <div class="field"><label for="hHargaDus">Harga per dus</label><div class="money-wrap"><span>Rp</span><input class="input money" id="hHargaDus" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
       <div class="field"><label for="hIsiDus">Isi per dus</label><div class="money-wrap suffix"><span>pcs</span><input class="input money" id="hIsiDus" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
      </div>
-     <div class="field" id="hModalWrap"><label for="hModal">Modal per pcs</label><div class="money-wrap"><span>Rp</span><input class="input money" id="hModal" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
+     <div class="many">
+      <div class="fgrid">
+       <div class="field"><label for="hAn">Nama variasi 1</label><input class="input" id="hAn" placeholder="Contoh: Tinggi" autocomplete="off"></div>
+       <div class="field"><label for="hAo">Pilihan variasi 1</label><input class="input" id="hAo" placeholder="Contoh: 10cm, 14cm, 17cm, 20cm" autocomplete="off"></div>
+       <div class="field"><label for="hBn">Nama variasi 2 (boleh kosong)</label><input class="input" id="hBn" placeholder="Contoh: Ukuran" autocomplete="off"></div>
+       <div class="field"><label for="hBo">Pilihan variasi 2</label><input class="input" id="hBo" placeholder="Contoh: 90x200, 120x200, 160x200" autocomplete="off"></div>
+      </div>
+      <div class="hint">Pisahkan pilihan dengan koma. Semua kombinasinya muncul di tabel Harga per Ukuran / Tipe di bawah. <button type="button" class="chip" id="hMvContoh">Isi contoh kasur</button></div>
+     </div>
+     <div class="field one" id="hModalWrap"><label for="hModal">Modal per pcs</label><div class="money-wrap"><span>Rp</span><input class="input money" id="hModal" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
 
      <div class="info-box reco">
       <div class="fgrid">
-       <div><span class="flabel">Modal per pcs</span><div class="stat-value amt" id="hHpp">Rp 0</div></div>
+       <div class="one"><span class="flabel">Modal per pcs</span><div class="stat-value amt" id="hHpp">Rp 0</div></div>
        <div><label class="flabel" for="hTarget">Target untung dari modal</label><div class="money-wrap suffix"><span>%</span><input class="input dec" id="hTarget" inputmode="decimal" value="55" autocomplete="off"></div></div>
       </div>
-      <div class="reco-foot"><div><div class="stat-label" id="hRecoLbl">Saran harga jual per pcs</div><div class="stat-value t-in" id="hReco">Rp 0</div></div>
+      <div class="reco-foot one"><div><div class="stat-label" id="hRecoLbl">Saran harga jual per pcs</div><div class="stat-value t-in" id="hReco">Rp 0</div></div>
       <button class="btn" id="hUse">Pakai harga ini</button></div>
-      <div class="hint" id="hRecoNote"></div>
+      <div class="hint one" id="hRecoNote"></div><div class="hint many">Untung dihitung dari modal tiap ukuran, setelah semua potongan dan biaya operasional.</div>
      </div>
 
-     <div class="fgrid">
+     <div class="fgrid one">
       <div class="field"><label for="hHarga">Harga jual</label><div class="money-wrap"><span>Rp</span><input class="input money" id="hHarga" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
       <div class="field"><label for="hUnit">Dijual per</label><select class="select" id="hUnit" style="width:100%"><option value="pcs">Pcs</option><option value="renteng">Renteng (gabungan beberapa pcs)</option></select></div>
       <div class="field hidden" id="hIsiWrap"><label for="hIsi">Isi 1 renteng</label><div class="money-wrap suffix"><span>pcs</span><input class="input money" id="hIsi" inputmode="numeric" value="12" autocomplete="off"></div><div class="chips"><button type="button" class="chip" data-isi="10">10</button><button type="button" class="chip" data-isi="12">12</button><button type="button" class="chip" data-isi="24">24</button></div></div>
       <div class="field"><label for="hQty">Jumlah per pesanan</label><div class="money-wrap suffix"><span>pcs</span><input class="input money" id="hQty" inputmode="numeric" value="1" autocomplete="off"></div></div>
       <div class="field"><label for="hBerat">Berat per pcs</label><div class="money-wrap suffix"><span>gram</span><input class="input money" id="hBerat" inputmode="numeric" value="100" autocomplete="off" style="padding-right:58px"></div></div>
      </div>
-     <div class="field"><label for="hMin">Minimum pembelian</label><div class="money-wrap suffix"><span id="hMinUnit">pcs</span><input class="input money" id="hMin" inputmode="numeric" value="1" autocomplete="off" style="padding-right:72px"></div><div class="hint" id="hMinHint"></div></div>
+     <div class="field one"><label for="hMin">Minimum pembelian</label><div class="money-wrap suffix"><span id="hMinUnit">pcs</span><input class="input money" id="hMin" inputmode="numeric" value="1" autocomplete="off" style="padding-right:72px"></div><div class="hint" id="hMinHint"></div></div>
     </div>
 
     <details class="card mb" id="hOpsBox" open>
@@ -722,8 +745,13 @@ tr.under-min td{opacity:.5}
      <summary><span><span class="panel-title">Potongan Shopee</span><span class="panel-desc" style="display:block">Sesuaikan dengan tarif toko Anda</span></span><span class="badge bg-warn" id="hFeeSum"></span></summary>
      <div class="fee-grid" id="hFees"></div>
      <details class="tarif"><summary>Pilih dari daftar tarif Shopee (1 Des 2026)</summary><div id="hTarif"></div>
-      <div class="hint">Tarif tergantung kategori produk. Batas potongan per produk: Gratis Ongkir XTRA Rp 60.000 (biasa) / Rp 80.000 (khusus), Promo XTRA Rp 60.000. Batas ini belum dihitung otomatis.</div></details>
+      <div class="hint">Tarif tergantung kategori produk. Memilih tarif ukuran khusus otomatis memakai batas potongan Rp 80.000, ukuran biasa Rp 60.000.</div></details>
      <div class="field" style="margin:14px 0 0"><label for="hFixed">Biaya proses pesanan</label><div class="money-wrap"><span>Rp</span><input class="input money" id="hFixed" inputmode="numeric" value="1.250" autocomplete="off"></div></div>
+     <div class="fgrid" style="margin-top:14px">
+      <div class="field"><label for="hCapOngkir">Batas potongan Gratis Ongkir XTRA</label><div class="money-wrap"><span>Rp</span><input class="input money" id="hCapOngkir" inputmode="numeric" placeholder="Tanpa batas" autocomplete="off"></div></div>
+      <div class="field"><label for="hCapPromo">Batas potongan Promo XTRA</label><div class="money-wrap"><span>Rp</span><input class="input money" id="hCapPromo" inputmode="numeric" placeholder="Tanpa batas" autocomplete="off"></div></div>
+     </div>
+     <div class="hint">Potongan paling banyak per produk. Cocokkan dengan Seller Centre. Kosongkan kalau tidak ada batas.</div>
     </details>
    </div>
 
@@ -742,7 +770,23 @@ tr.under-min td{opacity:.5}
    </div>
   </div>
 
-  <div class="card tcard mb">
+  <div class="card tcard mb many" id="hMvCard">
+   <div class="toolbar">
+    <div style="flex:1 1 240px"><div class="panel-title">Harga per Ukuran / Tipe</div><div class="panel-desc" id="hMvDesc"></div></div>
+    <button type="button" class="btn btn-sm btn-ghost" id="hMvReset">Pakai semua saran harga</button>
+   </div>
+   <div class="toolbar mv-tools">
+    <div class="chips" id="hMvFilter" style="margin:0;flex:1 1 260px"></div>
+    <div class="money-wrap" style="flex:0 1 170px"><span>Rp</span><input class="input money" id="hMvIsi" inputmode="numeric" placeholder="Modal" aria-label="Modal untuk kotak yang kosong" autocomplete="off"></div>
+    <button type="button" class="btn btn-sm btn-soft" id="hMvIsiBtn">Isi ke modal yang kosong</button>
+   </div>
+   <div class="tscroll"><table class="resp">
+    <thead><tr><th>Variasi</th><th>Modal</th><th class="num">Saran Harga</th><th>Harga Jual</th><th class="num">Laba Bersih</th><th></th></tr></thead>
+    <tbody id="hMvBody"></tbody>
+   </table></div>
+  </div>
+
+  <div class="card tcard mb one">
    <div class="toolbar">
     <div style="flex:1 1 240px"><div class="panel-title">Harga per Variasi Jumlah</div><div class="panel-desc">Tiap baris dihitung sebagai 1 paket. Harga bisa diubah per baris. Kalau dikosongkan, dipakai harga jual × jumlah.</div></div>
     <button class="btn btn-sm btn-soft" id="hAllReco">Pakai semua saran</button>
@@ -2090,7 +2134,9 @@ const TARIF=[
  ["ongkir","Gratis Ongkir XTRA · ukuran khusus",[3.5,7,8.5,10.5,11,11.5,12.5,13]],
  ["promo","Promo XTRA",[0,4.5]]
 ];
-const H={rows:[],loaded:false,loading:false,id:"",custom:{},dirty:false};
+/* batas potongan per produk (Rp), bisa diubah di halaman Harga Jual */
+const CAP_BIASA=60000,CAP_KHUSUS=80000,CAP_PROMO=60000;
+const H={rows:[],loaded:false,loading:false,id:"",custom:{},dirty:false,multi:false,mv:{},sel:"",filter:null};
 const LIST_DEF="0.5, 1, 2, 3, 4, 5, 6, 8, 10, 20, 30, 40, 54";
 function getDec(id){const n=parseFloat(String($(id).value).replace(",","."));return Number.isFinite(n)&&n>0?n:0}
 function decText(n){return num(n).toLocaleString("id-ID",{maximumFractionDigits:2})}
@@ -2100,20 +2146,32 @@ function hIn(){
  const isiDus=getMoney("hIsiDus"),fee={},ops={};
  OPS.forEach(o=>{ops[o[0]]=getMoney("ho_"+o[0])});
  FEES.forEach(f=>{fee[f[0]]=getDec("hf_"+f[0])});
- return {modal:dus?(isiDus?getMoney("hHargaDus")/isiDus:0):getMoney("hModal"),unit,isi,
+ const o={modal:dus?(isiDus?getMoney("hHargaDus")/isiDus:0):getMoney("hModal"),unit,isi,
   harga:getMoney("hHarga")/isi,min,qty:Math.max(min*isi,getMoney("hQty")),target:getDec("hTarget"),berat:getMoney("hBerat"),
-  fee,pct:FEES.reduce((a,f)=>a+fee[f[0]],0),fixed:getMoney("hFixed"),ops,opsTot:OPS.reduce((a,o)=>a+ops[o[0]],0)};
+  fee,pct:FEES.reduce((a,f)=>a+fee[f[0]],0),fixed:getMoney("hFixed"),ops,opsTot:OPS.reduce((a,o)=>a+ops[o[0]],0),cap:{ongkir:getMoney("hCapOngkir"),promo:getMoney("hCapPromo")}};
+ if(H.multi){
+  const c=mvSel();
+  Object.assign(o,{modal:c?c.modal:0,unit:"pcs",isi:1,min:1,qty:1});
+  o.harga=c?c.harga||ceil100(hReco(o,1)):0;
+ }
+ return o;
 }
+/* jumlah satuan yang dijual, untuk batas potongan per produk */
+function hUnits(v,qty){return Math.max(1,qty/v.isi)}
 function hCalc(v,qty,omset){
  omset=Math.round(omset);
- const fees=FEES.map(f=>Math.round(omset*v.fee[f[0]]/100));
+ const n=hUnits(v,qty),fees=FEES.map(f=>{const x=omset*v.fee[f[0]]/100,c=v.cap[f[0]];return Math.round(c?Math.min(x,c*n):x)});
  const potongan=fees.reduce((a,b)=>a+b,0)+v.fixed,modal=Math.round(v.modal*qty);
  return {omset,fees,potongan,modal,net:omset-potongan,laba:omset-potongan-modal-v.opsTot};
 }
 /* total harga agar laba bersih = target% dari modal, setelah semua potongan dan biaya operasional */
 function hReco(v,qty){
  if(!v.modal||v.pct>=100)return 0;
- return (v.modal*qty*(1+v.target/100)+v.fixed+v.opsTot)/(1-v.pct/100);
+ /* tiap potongan yang punya batas bisa berupa persen atau sebesar batasnya; harga yang benar adalah yang terkecil */
+ const perlu=v.modal*qty*(1+v.target/100)+v.fixed+v.opsTot,n=hUnits(v,qty);
+ let opsi=[[0,v.pct]];
+ Object.keys(v.cap).forEach(k=>{if(v.cap[k]&&v.fee[k])opsi=opsi.concat(opsi.map(o=>[o[0]+v.cap[k]*n,o[1]-v.fee[k]]))});
+ return Math.min(...opsi.map(o=>(perlu+o[0])/(1-o[1]/100)));
 }
 function ceil100(n){return Math.ceil((n-1e-6)/100)*100}
 function beratText(g){return g>=1000?decText(g/1000)+" kg":decText(g)+" gr"}
@@ -2143,18 +2201,79 @@ function renderMin(v){
 }
 function hMinOf(r){let d={};try{d=JSON.parse(r.detail)||{}}catch(e){}const s=d.sat==="renceng"?"renceng":d.unit==="renteng"?"renteng":"pcs",t=[];if(d.sat==="renceng")t.push("Per renceng");if(num(d.min)>1)t.push("Min. beli "+num(d.min).toLocaleString("id-ID")+" "+s);return t.length?'<div class="cell-sub">'+t.join(" · ")+'</div>':""}
 /* satuan jual: ganti tulisan pcs <-> renceng di halaman Harga Jual */
-function hSatuan(){return $("hSat").value==="renceng"?"renceng":"pcs"}
+function hSatuan(){return !H.multi&&$("hSat").value==="renceng"?"renceng":"pcs"}
 function hTulisSatuan(){
  const s=hSatuan(),page=$("page-harga"),re=/\b(pcs|renceng)\b/g;
  page.classList.toggle("sat-renceng",s==="renceng");
  $("hUnit").closest(".field").classList.toggle("hidden",s==="renceng");
  const w=document.createTreeWalker(page,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
   const p=n.parentElement;
-  return !p||p.closest("select,script,#hSatWrap,#hMode,#hSavedBody,#hHint")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+  return !p||p.closest("select,script,#hSatWrap,#hMode,#hMvCard,#hHint")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
  }});
  while(w.nextNode()){const n=w.currentNode,t=n.nodeValue.replace(re,s);if(t!==n.nodeValue)n.nodeValue=t}
 }
-function renderCalc(){
+/* ---- produk dengan variasi ukuran / tipe: H.mv[kunci]=[modal,harga manual] ---- */
+function mvOpsi(id){return [...new Set($(id).value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))].slice(0,20)}
+function mvList(){
+ const a=mvOpsi("hAo"),b=mvOpsi("hBo"),l=[];
+ (a.length?a:[""]).forEach(x=>(b.length?b:[""]).forEach(y=>{
+  if(!x&&!y)return;
+  const k=x+"|"+y,d=H.mv[k]||[];
+  l.push({k,a:x,b:y,nama:[x,y].filter(Boolean).join(" · "),modal:num(d[0]),harga:num(d[1])});
+ }));
+ return l.slice(0,150);
+}
+function mvSel(){const l=mvList().filter(c=>c.modal);return l.find(c=>c.k===H.sel)||l[0]||null}
+function mvHitung(v,c){
+ const x=Object.assign({},v,{modal:c.modal,unit:"pcs",isi:1,min:1,qty:1}),saran=c.modal?ceil100(hReco(x,1)):0,harga=c.harga||saran;
+ return {saran,harga,r:c.modal&&harga?hCalc(x,1,harga):null};
+}
+function mvLaba(h){return h.r?`<div><b class="amt ${h.r.laba>=0?"t-in":"t-out"}">${rupiah(h.r.laba)}</b><div class="cell-sub">${decText(h.r.laba/h.harga*100)}%</div></div>`:'<span class="cell-sub">Isi modal</span>'}
+function mvTampil(){const l=mvList();return H.filter?l.filter(c=>c.a===H.filter):l}
+function mvDesc(){const l=mvList(),n=l.filter(c=>c.modal).length;$("hMvDesc").textContent=l.length?n+" dari "+l.length+" variasi sudah diisi modal. Harga yang dikosongkan memakai saran harga.":"Isi pilihan variasi di atas dulu."}
+function renderMv(v){
+ const a=mvOpsi("hAo"),dua=a.length>1&&mvOpsi("hBo").length>0;
+ if(!dua)H.filter=null;else if(H.filter===null||(H.filter&&!a.includes(H.filter)))H.filter=a[0];
+ $("hMvFilter").innerHTML=dua?a.concat("").map(x=>`<button type="button" class="chip${x===H.filter?" on":""}" data-mvf="${esc(x)}">${x?esc(x):"Semua"}</button>`).join(""):"";
+ mvDesc();
+ const s=mvSel(),l=mvTampil(),nm=$("hAn").value.trim();
+ let grup=null;
+ $("hMvBody").innerHTML=l.length?l.map(c=>{
+  const h=mvHitung(v,c),g=dua&&c.a!==grup?(grup=c.a,`<tr class="mv-group"><td colspan="6" class="td-head">${esc((nm?nm+" ":"")+c.a)}</td></tr>`):"";
+  return g+`<tr data-mv="${esc(c.k)}" class="${s&&s.k===c.k?"mv-on":""}"><td class="td-head"><b>${esc(dua?c.b:c.nama)}</b></td>
+  <td data-label="Modal"><div class="money-wrap var-in"><span>Rp</span><input class="input money" data-mm="${esc(c.k)}" inputmode="numeric" autocomplete="off" aria-label="Modal ${esc(c.nama)}" placeholder="0" value="${c.modal?c.modal.toLocaleString("id-ID"):""}"></div></td>
+  <td data-label="Saran harga" class="num amt" data-c="saran">${h.saran?rupiah(h.saran):"–"}</td>
+  <td data-label="Harga jual"><div class="money-wrap var-in"><span>Rp</span><input class="input money" data-mh="${esc(c.k)}" inputmode="numeric" autocomplete="off" aria-label="Harga jual ${esc(c.nama)}" placeholder="${h.saran?h.saran.toLocaleString("id-ID"):"0"}" value="${c.harga?c.harga.toLocaleString("id-ID"):""}"></div></td>
+  <td data-label="Laba bersih" class="num" data-c="laba">${mvLaba(h)}</td>
+  <td class="td-actions"><div class="row-actions"><button type="button" class="btn btn-sm btn-ghost" data-mvsel="${esc(c.k)}">Rincian</button></div></td></tr>`;
+ }).join(""):emptyRow(6,"Isi pilihan variasi di bagian Data Produk, pisahkan dengan koma.");
+}
+/* mengetik di tabel: ubah baris itu saja supaya kursor tidak lompat */
+function mvKetik(t){
+ const k=t.dataset.mm||t.dataset.mh,d=H.mv[k]||(H.mv[k]=[0,0]);
+ d[t.dataset.mm?0:1]=Number(digits(t.value))||0;
+ H.sel=k;
+ const v=hIn(),h=mvHitung(v,{modal:d[0],harga:d[1]}),tr=t.closest("tr");
+ tr.querySelector("[data-c=saran]").textContent=h.saran?rupiah(h.saran):"–";
+ tr.querySelector("[data-c=laba]").innerHTML=mvLaba(h);
+ tr.querySelector("[data-mh]").placeholder=h.saran?h.saran.toLocaleString("id-ID"):"0";
+ const s=mvSel();
+ document.querySelectorAll("#hMvBody tr[data-mv]").forEach(x=>x.classList.toggle("mv-on",!!s&&x.dataset.mv===s.k));
+ mvDesc();renderCalc(true);
+}
+function setJenis(multi){
+ H.multi=!!multi;
+ $("page-harga").classList.toggle("multi",H.multi);
+ setSeg("hJenisSeg",H.multi?"multi":"satu");
+ /* kotak biaya dilipat supaya tabel variasi tidak jauh di bawah */
+ $("hOpsBox").open=!H.multi;$("hFeeBox").open=!H.multi&&isDesktop();
+}
+function mvOf(r){try{const m=(JSON.parse(r.detail)||{}).multi;return m&&m.d?m:null}catch(e){return null}}
+function mvRentang(m,i){
+ const l=Object.values(m.d).filter(x=>x[0]).map(x=>num(x[i])),a=Math.min(...l),b=Math.max(...l);
+ return !l.length?"–":a===b?rupiah(a):rupiah(a)+" – "+rupiah(b);
+}
+function renderCalc(tanpaTabel){
  const v=hIn(),r=hCalc(v,v.qty,v.harga*v.qty),ready=v.modal>0&&v.harga>0;
  $("hDusWrap").classList.toggle("hidden",!$("hDus").checked);
  $("hModalWrap").classList.toggle("hidden",$("hDus").checked);
@@ -2168,12 +2287,13 @@ function renderCalc(){
  $("hUse").disabled=!reco;
  $("hRecoNote").textContent=v.pct>=100?"Total potongan 100% atau lebih, harga tidak bisa dihitung.":
   "Sudah termasuk potongan Shopee dan biaya operasional, untuk "+v.qty.toLocaleString("id-ID")+" pcs per pesanan. Dibulatkan ke Rp 100.";
- document.querySelectorAll("#hTarif [data-fee]").forEach(b=>b.classList.toggle("on",Number(b.dataset.rate)===v.fee[b.dataset.fee]));
+ document.querySelectorAll("#hTarif [data-fee]").forEach(b=>b.classList.toggle("on",Number(b.dataset.rate)===v.fee[b.dataset.fee]&&(!b.dataset.cap||!v.fee.ongkir||Number(b.dataset.cap)===v.cap.ongkir)));
  $("hFeeSum").textContent=decText(v.pct)+"% + "+rupiah(v.fixed);
  $("hResDesc").textContent="Untuk 1 pesanan berisi "+v.qty.toLocaleString("id-ID")+" pcs"+(v.min>1&&v.qty===v.min*v.isi?" (minimum pembelian)":"");
+ if(H.multi){const c=mvSel();$("hResDesc").textContent=c?"Rincian untuk "+c.nama:"Isi modal salah satu variasi di tabel bawah"}
  renderMin(v);
  $("hOmset").textContent=rupiah(r.omset);
- $("hFeeRows").innerHTML=FEES.map((f,i)=>[f[1]+" "+decText(v.fee[f[0]])+"%",r.fees[i]]).concat([["Biaya proses pesanan",v.fixed]])
+ $("hFeeRows").innerHTML=FEES.map((f,i)=>[f[1]+" "+decText(v.fee[f[0]])+"%"+(v.cap[f[0]]&&r.fees[i]<Math.round(r.omset*v.fee[f[0]]/100)?" (batas maksimum)":""),r.fees[i]]).concat([["Biaya proses pesanan",v.fixed]])
   .map(x=>`<div class="calc-row fee"><span>${x[0]}</span><span class="amt">${rupiah(-x[1])}</span></div>`).join("");
  $("hFeeTotal").textContent=rupiah(-r.potongan);
  $("hNet").textContent=rupiah(r.net);
@@ -2185,7 +2305,7 @@ function renderCalc(){
  $("hProfitLbl").textContent=ready&&r.laba<0?"Rugi bersih":"Laba bersih";
  $("hProfit").textContent=ready?rupiah(r.laba):"–";
  $("hProfitSub").innerHTML=ready?`<span class="amt">${rupiah(Math.round(r.laba/v.qty))}</span> per pcs · Margin ${decText(r.laba/r.omset*100)}% dari omset`:"Isi modal dan harga jual untuk melihat laba.";
- renderVar(v);
+ if(!H.multi)renderVar(v);else if(tanpaTabel!==true)renderMv(v);
  hTulisSatuan();
 }
 function varCells(v,q){
@@ -2223,6 +2343,13 @@ function hSet(d){
  OPS.forEach(o=>setMoney("ho_"+o[0],ops[o[0]]));
  $("hFixed").value=num(fx).toLocaleString("id-ID");
  $("hList").value=d.list||LIST_DEF;
+ const cap=d.cap||(d.id?{ongkir:num(fee.ongkir)>11?CAP_KHUSUS:CAP_BIASA,promo:CAP_PROMO}:store.get("cap",{ongkir:CAP_BIASA,promo:CAP_PROMO}));
+ setMoney("hCapOngkir",cap.ongkir);setMoney("hCapPromo",cap.promo);
+ const m=d.multi||{};
+ $("hAn").value=(m.a||[])[0]||"";$("hAo").value=(m.a||[])[1]||"";$("hBn").value=(m.b||[])[0]||"";$("hBo").value=(m.b||[])[1]||"";
+ $("hMvIsi").value="";
+ H.mv={};Object.keys(m.d||{}).forEach(k=>{H.mv[k]=[num(m.d[k][0]),num(m.d[k][1])]});
+ H.sel="";H.filter=null;setJenis(!!d.multi);
  H.custom=Object.assign({},d.custom);
  H.id=d.id||"";H.dirty=false;
  $("hHint").textContent="";
@@ -2233,6 +2360,7 @@ async function hLeaveOk(){
  return !H.dirty||confirmBox("Buang perubahan?","Perhitungan yang sedang dibuka belum disimpan.","Ya, buang",true);
 }
 function hNamaHint(){
+ if(H.multi){$("hHint").textContent="";return}
  const name=$("hNama").value.trim().toLowerCase();
  const last=name&&S.beli.find(r=>String(r.produk).trim().toLowerCase()===name);
  $("hHint").textContent=last?"Harga beli terakhir: "+rupiah(last.harga)+"/pcs ("+dateText(last.tanggal)+")":"";
@@ -2275,33 +2403,55 @@ function initProduk(){
   else if(d.ropen)openRoas(d.ropen);else if(d.rad)openAd(d.rad);else if(d.rdel)delRoas(d.rdel);
  });
 }
+function hAksi(r){return `<td class="td-actions"><div class="row-actions"><button class="btn btn-sm btn-ghost" data-hopen="${esc(r.id)}">${ic("edit")}Buka</button><button class="btn btn-sm btn-ghost t-out" data-hdel="${esc(r.id)}">Hapus</button></div></td>`}
 function renderSaved(){
  const rows=pRows(H.rows,"laba");
  $("hSavedCount").textContent=H.loaded?H.rows.length:"";
  $("hSavedBody").innerHTML=!H.loaded?emptyRow(6,H.error||"Memuat data…",H.error?"alert":"refresh"):
-  rows.length?rows.map(r=>`<tr><td class="td-head"><div class="cell-main">${esc(r.nama)}</div>${hMinOf(r)}</td>
+  rows.length?rows.map(r=>{const m=mvOf(r);return m?`<tr><td class="td-head"><div class="cell-main">${esc(r.nama)}</div><div class="cell-sub">${Object.keys(m.d).length} variasi</div></td>
+  <td data-label="Modal" class="num amt">${mvRentang(m,0)}</td>
+  <td data-label="Harga jual" class="num amt">${mvRentang(m,2)}</td>
+  <td data-label="Laba bersih" class="num"><b class="amt ${Object.values(m.d).every(x=>num(x[3])>=0)?"t-in":"t-out"}">${mvRentang(m,3)}</b></td>
+  <td data-label="Margin" class="num">mulai ${decText(Math.min(...Object.values(m.d).map(x=>num(x[3])/(num(x[2])||1)*100)))}%</td>
+  ${hAksi(r)}</tr>`:`<tr><td class="td-head"><div class="cell-main">${esc(r.nama)}</div>${hMinOf(r)}</td>
   <td data-label="Modal" class="num amt">${rupiah(Math.round(r.modal))}</td>
   <td data-label="Harga jual" class="num amt">${rupiah(Math.round(r.harga))}</td>
   <td data-label="Laba bersih" class="num"><b class="amt ${r.laba>=0?"t-in":"t-out"}">${rupiah(Math.round(r.laba))}</b></td>
   <td data-label="Margin" class="num">${decText(r.margin)}%</td>
-  <td class="td-actions"><div class="row-actions"><button class="btn btn-sm btn-ghost" data-hopen="${esc(r.id)}">${ic("edit")}Buka</button><button class="btn btn-sm btn-ghost t-out" data-hdel="${esc(r.id)}">Hapus</button></div></td></tr>`).join("")
+  ${hAksi(r)}</tr>`}).join("")
   :emptyRow(6,H.rows.length?"Produk tidak ditemukan":"Belum ada produk tersimpan. Hitung dulu di halaman Harga Jual, lalu tekan Simpan.");
 }
 async function saveHarga(){
  const nama=$("hNama").value.trim(),v=hIn();
  if(!nama)return invalid("hNama","Nama produk wajib diisi.");
+ let multi,kosong=0;
+ if(H.multi){
+  const l=mvList(),d={};
+  if(!l.length)return invalid("hAo","Isi pilihan variasi dulu.");
+  let dasar=null;
+  l.forEach(c=>{
+   if(!c.modal){kosong++;return}
+   const h=mvHitung(v,c);d[c.k]=[c.modal,c.harga,h.harga,h.r?h.r.laba:0];
+   if(h.harga&&(!dasar||h.harga<dasar.harga))dasar={modal:c.modal,harga:h.harga};
+  });
+  if(!dasar)return toast("Isi modal minimal satu variasi di tabel.","err");
+  /* kolom sheet memakai variasi termurah, semua variasi ada di kolom Detail */
+  Object.assign(v,dasar);
+  multi={a:[$("hAn").value.trim(),$("hAo").value.trim()],b:[$("hBn").value.trim(),$("hBo").value.trim()],d};
+ }
  if(!v.modal)return invalid($("hDus").checked?"hHargaDus":"hModal","Modal produk wajib diisi.");
  if(!v.harga)return invalid("hHarga","Harga jual wajib diisi.");
  const r=hCalc(v,v.qty,v.harga*v.qty);
  const detail={dus:$("hDus").checked,hargaDus:getMoney("hHargaDus"),isiDus:getMoney("hIsiDus"),modalInput:getMoney("hModal"),hargaInput:getMoney("hHarga"),
-  unit:v.unit,isi:getMoney("hIsi"),qty:v.qty,min:v.min,sat:hSatuan(),target:v.target,berat:v.berat,fee:v.fee,fixed:v.fixed,ops:v.ops,list:$("hList").value.trim(),custom:H.custom};
+  unit:v.unit,isi:getMoney("hIsi"),qty:v.qty,min:v.min,sat:hSatuan(),target:v.target,berat:v.berat,fee:v.fee,fixed:v.fixed,ops:v.ops,list:$("hList").value.trim(),custom:H.custom,cap:v.cap};
+ if(multi)detail.multi=multi;
  setBusyBtn("hSave",true);
  try{
   const res=await call("simpanHargaJual",[{id:H.id,nama,modal:v.modal,harga:v.harga,berat:v.berat,potongan:v.pct,biayaTetap:v.fixed,laba:r.laba/v.qty,margin:r.laba/r.omset*100,detail:JSON.stringify(detail)}]);
   if(!res||!res.ok)throw new Error((res&&res.message)||"Gagal menyimpan harga jual");
   H.id=res.id;H.dirty=false;
   $("hMode").textContent="Mengubah: "+nama;
-  toast("Harga jual "+nama+" tersimpan");
+  toast("Harga jual "+nama+" tersimpan"+(kosong?". "+kosong+" variasi belum diisi modal.":""));
   loadHarga();
  }catch(e){toast(e.message,"err")}
  finally{setBusyBtn("hSave",false)}
@@ -2327,13 +2477,15 @@ async function delHarga(id){
 }
 function initHarga(){
  $("hFees").innerHTML=FEES.map(f=>`<div class="field"><label for="hf_${f[0]}">${f[1]}</label><div class="money-wrap suffix"><span>%</span><input class="input dec" id="hf_${f[0]}" inputmode="decimal" autocomplete="off"></div></div>`).join("");
- $("hTarif").innerHTML=TARIF.map(t=>`<div class="flabel">${t[1]}</div><div class="chips">${t[2].map(r=>`<button type="button" class="chip" data-fee="${t[0]}" data-rate="${r}">${r?decText(r)+"%":"Tidak ikut"}</button>`).join("")}</div>`).join("");
+ $("hTarif").innerHTML=TARIF.map(t=>`<div class="flabel">${t[1]}</div><div class="chips">${t[2].map(r=>`<button type="button" class="chip" data-fee="${t[0]}" data-rate="${r}"${t[0]==="ongkir"?` data-cap="${/khusus/.test(t[1])?CAP_KHUSUS:CAP_BIASA}"`:""}>${r?decText(r)+"%":"Tidak ikut"}</button>`).join("")}</div>`).join("");
  $("hOps").innerHTML=OPS.map(o=>`<div class="field"><label for="ho_${o[0]}">${o[1]}</label><div class="money-wrap"><span>Rp</span><input class="input money" id="ho_${o[0]}" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>`).join("");
  if(!isDesktop())$("hFeeBox").open=false;
  const page=$("page-harga");
  page.addEventListener("input",e=>{
   const t=e.target;
+  if(t.id==="hMvIsi")return;
   H.dirty=true;
+  if(t.dataset.mm||t.dataset.mh){mvKetik(t);return}
   if(t.dataset.q){
    const n=Number(digits(t.value))||0;
    if(n)H.custom[t.dataset.q]=n;else delete H.custom[t.dataset.q];
@@ -2342,6 +2494,7 @@ function initHarga(){
   }
   if(t.classList.contains("dec"))t.value=t.value.replace(/[^\d.,]/g,"");
   if(t.id.startsWith("hf_")||t.id==="hFixed"){const v=hIn();store.set("fees_des26",v.fee);store.set("fixed",v.fixed)}
+  if(t.id.startsWith("hCap"))store.set("cap",hIn().cap);
   if(t.id.startsWith("ho_"))store.set("ops",hIn().ops);
   renderCalc();
  });
@@ -2351,13 +2504,26 @@ function initHarga(){
   const d=b.dataset;
   if(b.id==="hSave"){saveHarga();return}
   if(b.id==="hNew"){if(await hLeaveOk())hSet();return}
+  if("mvf" in d){H.filter=d.mvf;$("hMvIsi").value="";renderMv(hIn());return}
+  if(d.mvsel){
+   H.sel=d.mvsel;renderCalc();
+   if(!mvSel()||mvSel().k!==d.mvsel)return toast("Isi modal variasi ini dulu.","err");
+   page.querySelector(".calc-result").scrollIntoView({behavior:"smooth",block:"center"});return;
+  }
   const v=hIn();
-  if(d.usemin){setMoney("hMin",d.usemin);setMoney("hQty",Number(d.usemin)*v.isi)}
+  if(b.parentElement.id==="hJenisSeg"){if((d.v==="multi")===H.multi)return;setJenis(d.v==="multi")}
+  else if(b.id==="hMvContoh"){$("hAn").value="Tinggi";$("hAo").value="10cm, 14cm, 17cm, 20cm";$("hBn").value="Ukuran";$("hBo").value="80x200, 90x200, 100x200, 120x200, 140x200, 160x200, 180x200"}
+  else if(b.id==="hMvReset")Object.values(H.mv).forEach(x=>{x[1]=0});
+  else if(b.id==="hMvIsiBtn"){
+   const n=getMoney("hMvIsi");if(!n){invalid("hMvIsi","Isi angka modalnya dulu.");return}
+   mvTampil().filter(c=>!c.modal).forEach(c=>{H.mv[c.k]=[n,c.harga]});$("hMvIsi").value="";
+  }
+  else if(d.usemin){setMoney("hMin",d.usemin);setMoney("hQty",Number(d.usemin)*v.isi)}
   else if(b.id==="hUse")setMoney("hHarga",hRecoUnit(v));
   else if(b.id==="hAllReco"){if(!v.modal){invalid($("hDus").checked?"hHargaDus":"hModal","Isi modal produk dulu.");return}hQtys().forEach(q=>{const n=ceil100(hReco(v,q));if(n)H.custom[q]=n})}
   else if(b.id==="hClearVar")H.custom={};
   else if(d.usereco)H.custom[d.usereco]=ceil100(hReco(v,Number(d.usereco)));
-  else if(d.fee){$("hf_"+d.fee).value=d.rate.replace(".",",");store.set("fees_des26",hIn().fee)}
+  else if(d.fee){$("hf_"+d.fee).value=d.rate.replace(".",",");if(d.cap&&Number(d.rate))setMoney("hCapOngkir",d.cap);const x=hIn();store.set("fees_des26",x.fee);store.set("cap",x.cap)}
   else if(d.isi)setMoney("hIsi",Number(d.isi));
   else if(d.list)$("hList").value=d.list;
   else return;
